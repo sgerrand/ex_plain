@@ -1,0 +1,8 @@
+{
+  "name": "ex-plain-schema-check",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "graphql": "17.2.0"
+  }
+}
