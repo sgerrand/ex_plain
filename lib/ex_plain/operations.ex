@@ -920,7 +920,7 @@ defmodule ExPlain.Operations do
   def user_by_id do
     """
     query userById($userId: ID!) {
-      userById(userId: $userId) { #{@user_fields} }
+      user(userId: $userId) { #{@user_fields} }
     }
     """
   end
