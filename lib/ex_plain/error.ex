@@ -8,9 +8,10 @@ defmodule ExPlain.Error do
       Check `:code`, `:message`, and `:fields` for details.
     * `:forbidden` — authentication or authorization failed.
     * `:bad_request` — the request was malformed.
-    * `:internal_server_error` — the Plain API returned a 500.
+    * `:internal_server_error` — the Plain API returned a 5xx status.
     * `:graphql_error` — the response contained a GraphQL error outside a mutation.
-    * `:unknown` — an unexpected client-side error occurred.
+    * `:unknown` — a client-side error occurred, or Plain sent a response this
+      library does not expect, such as HTTP 429 when rate limited.
   """
 
   @enforce_keys [:type, :message]

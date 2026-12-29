@@ -6,6 +6,8 @@ defmodule ExPlain.Client do
   domain function.
   """
 
+  alias ExPlain.Error
+
   @enforce_keys [:req]
   defstruct [:req]
 
@@ -28,36 +30,41 @@ defmodule ExPlain.Client do
     %__MODULE__{req: req}
   end
 
-  @spec execute(t(), String.t(), map()) :: {:ok, map()} | {:error, ExPlain.Error.t()}
+  @spec execute(t(), String.t(), map()) :: {:ok, map()} | {:error, Error.t()}
   def execute(%__MODULE__{req: req}, document, variables \\ %{}) do
     body = %{query: document, variables: variables}
 
     case Req.post(req, json: body) do
-      {:ok, %{status: status}} when status in [401, 403] ->
-        {:error,
-         ExPlain.Error.new(
-           :forbidden,
-           "Authentication failed. Please check the provided API key."
-         )}
-
-      {:ok, %{status: 400, body: body}} ->
-        message =
-          get_in(body, ["errors", Access.at(0), "message"]) ||
-            "Malformed query, missing or invalid arguments."
-
-        {:error, ExPlain.Error.new(:bad_request, message)}
-
-      {:ok, %{status: 500}} ->
-        {:error, ExPlain.Error.new(:internal_server_error, "Internal server error.")}
-
-      {:ok, %{status: 200, body: %{"errors" => [%{"message" => message} | _]}}} ->
-        {:error, ExPlain.Error.new(:graphql_error, message)}
-
-      {:ok, %{status: 200, body: %{"data" => data}}} ->
-        {:ok, data}
-
-      {:error, exception} ->
-        {:error, ExPlain.Error.new(:unknown, Exception.message(exception))}
+      {:ok, response} -> handle_response(response)
+      {:error, exception} -> {:error, Error.new(:unknown, Exception.message(exception))}
     end
   end
+
+  defp handle_response(%{status: status}) when status in [401, 403] do
+    {:error, Error.new(:forbidden, "Authentication failed. Please check the provided API key.")}
+  end
+
+  defp handle_response(%{status: 400, body: body}) do
+    message = error_message(body) || "Malformed query, missing or invalid arguments."
+    {:error, Error.new(:bad_request, message)}
+  end
+
+  defp handle_response(%{status: status}) when status in 500..599 do
+    {:error, Error.new(:internal_server_error, "Internal server error.")}
+  end
+
+  defp handle_response(%{status: 200, body: %{"errors" => [%{"message" => message} | _]}}) do
+    {:error, Error.new(:graphql_error, message)}
+  end
+
+  defp handle_response(%{status: 200, body: %{"data" => data}}), do: {:ok, data}
+
+  defp handle_response(%{status: status, body: body}) do
+    message = error_message(body) || "Unexpected response from Plain."
+    {:error, Error.new(:unknown, "HTTP #{status}: #{message}")}
+  end
+
+  # Proxies and gateways can answer with a body that is not JSON.
+  defp error_message(%{"errors" => [%{"message" => message} | _]}), do: message
+  defp error_message(_body), do: nil
 end
