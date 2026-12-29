@@ -83,7 +83,7 @@ defmodule ExPlain.Threads do
   Creates a new thread.
 
   The `input` map must include `:customer_identifier` with one of:
-  `:customer_id`, `:customer_external_id`, or `:email_address`.
+  `:customer_id`, `:external_id`, or `:email_address`.
 
   Optional fields: `:title`, `:description`, `:priority` (0–3), `:channel`,
   `:label_type_ids`, `:tenant_identifier`, `:external_id`.
@@ -228,9 +228,17 @@ defmodule ExPlain.Threads do
   end
 
   @doc """
-  Replies to a thread via the API channel.
+  Replies to a thread, using the channel of the thread.
 
-  The `input` map must include `:thread_id` and `:components`.
+  The `input` map must include `:thread_id` and `:text_content`.
+  Optional: `:markdown_content`, `:attachment_ids`.
+
+  ## Example
+
+      ExPlain.Threads.reply(client, %{
+        thread_id: "th_01HX...",
+        text_content: "Thanks, we are looking into it."
+      })
   """
   @spec reply(Client.t(), map()) :: {:ok, :sent} | {:error, Error.t()}
   def reply(client, input) do
@@ -242,7 +250,8 @@ defmodule ExPlain.Threads do
   @doc """
   Sends a chat message on a thread (agent → customer).
 
-  The `input` map must include `:thread_id` and one of `:text` or `:attachment_ids`.
+  The `input` map must include `:customer_id` and one of `:text` or `:attachment_ids`.
+  Pass `:thread_id` to choose the thread.
   """
   @spec send_chat(Client.t(), map()) :: {:ok, map()} | {:error, Error.t()}
   def send_chat(client, input) do
@@ -252,7 +261,8 @@ defmodule ExPlain.Threads do
   @doc """
   Sends a chat message as the customer (backfill inbound chat).
 
-  The `input` map must include `:thread_id` and one of `:text` or `:attachment_ids`.
+  The `input` map must include `:customer_id`, `:thread_id` and one of `:text` or
+  `:attachment_ids`.
   """
   @spec send_customer_chat(Client.t(), map()) :: {:ok, map()} | {:error, Error.t()}
   def send_customer_chat(client, input) do
@@ -266,9 +276,19 @@ defmodule ExPlain.Threads do
   end
 
   @doc """
-  Sends a new outbound email on a thread.
+  Sends a new outbound email to a customer.
 
-  The `input` map must include `:thread_id` and `:components`.
+  The `input` map must include `:customer_id`, `:subject` and `:text_content`.
+  Optional: `:thread_id`, `:markdown_content`, `:html_content`, `:attachment_ids`.
+
+  ## Example
+
+      ExPlain.Threads.send_email(client, %{
+        customer_id: "c_01HX...",
+        thread_id: "th_01HX...",
+        subject: "Your export is ready",
+        text_content: "You can download it now."
+      })
   """
   @spec send_email(Client.t(), map()) :: {:ok, :sent} | {:error, Error.t()}
   def send_email(client, input) do
@@ -280,7 +300,8 @@ defmodule ExPlain.Threads do
   @doc """
   Replies to an email on a thread.
 
-  The `input` map must include `:email_id` and `:components`.
+  The `input` map must include `:in_reply_to_email_id` and `:text_content`.
+  Optional: `:markdown_content`, `:html_content`, `:attachment_ids`.
   """
   @spec reply_to_email(Client.t(), map()) :: {:ok, :sent} | {:error, Error.t()}
   def reply_to_email(client, input) do
@@ -292,7 +313,16 @@ defmodule ExPlain.Threads do
   @doc """
   Creates a note on a thread (internal, not visible to the customer).
 
-  The `input` map must include `:thread_id` and `:markdown`.
+  The `input` map must include `:customer_id`, `:thread_id`, and at least one of
+  `:text`, `:markdown` or `:attachment_ids`.
+
+  ## Example
+
+      ExPlain.Threads.create_note(client, %{
+        customer_id: "c_01HX...",
+        thread_id: "th_01HX...",
+        markdown: "Waiting on **billing**."
+      })
   """
   @spec create_note(Client.t(), map()) :: {:ok, map()} | {:error, Error.t()}
   def create_note(client, input) do
@@ -335,8 +365,17 @@ defmodule ExPlain.Threads do
   @doc """
   Upserts a custom thread field.
 
-  The `input` map must include `:thread_id`, `:key`, `:type`, and either
-  `:string_value` or `:boolean_value`.
+  The `input` map must include `:identifier` (a map with `:thread_id` and `:key`),
+  `:type`, and the value that suits the type, such as `:string_value` or
+  `:boolean_value`.
+
+  ## Example
+
+      ExPlain.Threads.upsert_field(client, %{
+        identifier: %{thread_id: "th_01HX...", key: "order_id"},
+        type: "STRING",
+        string_value: "ord_123"
+      })
   """
   @spec upsert_field(Client.t(), map()) :: {:ok, map()} | {:error, Error.t()}
   def upsert_field(client, input) do

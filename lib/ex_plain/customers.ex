@@ -95,7 +95,9 @@ defmodule ExPlain.Customers do
   The `input` map must include:
     * `:identifier` — one of `:email_address`, `:customer_id`, or `:external_id`.
     * `:on_create` — fields to set on creation (required: `:email`, `:full_name`).
-    * `:on_update` — fields to update if the customer already exists.
+      `:email` is a map with `:email` and `:is_verified`.
+    * `:on_update` — fields to update if the customer already exists. Wrap names and
+      IDs in a `:value` map. Pass an empty map to change nothing.
 
   Snake_case keys are automatically converted to camelCase before sending.
 
@@ -104,8 +106,11 @@ defmodule ExPlain.Customers do
   ## Example
 
       ExPlain.Customers.upsert(client, %{
-        identifier: %{email_address: %{email: "alice@example.com"}},
-        on_create: %{email: %{email: "alice@example.com"}, full_name: "Alice"},
+        identifier: %{email_address: "alice@example.com"},
+        on_create: %{
+          email: %{email: "alice@example.com", is_verified: true},
+          full_name: "Alice"
+        },
         on_update: %{full_name: %{value: "Alice Updated"}}
       })
   """
@@ -140,13 +145,13 @@ defmodule ExPlain.Customers do
   Updates the company associated with a customer.
 
   The `input` map must include `:customer_id` and `:company_identifier`.
-  `:company_identifier` is one of `%{company_id: id}` or `%{domain_name: domain}`.
+  `:company_identifier` is one of `%{company_id: id}` or `%{company_domain_name: domain}`.
 
   ## Example
 
       ExPlain.Customers.update_company(client, %{
         customer_id: "c_01HX...",
-        company_identifier: %{domain_name: "example.com"}
+        company_identifier: %{company_domain_name: "example.com"}
       })
   """
   @spec update_company(Client.t(), map()) :: {:ok, Customer.t()} | {:error, Error.t()}

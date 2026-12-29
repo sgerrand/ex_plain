@@ -47,8 +47,17 @@ defmodule ExPlain.Webhooks do
   @doc """
   Creates a new webhook target.
 
-  The `input` map must include `:url` and `:event_subscriptions` (list of
-  `%{event_type: "..."}` maps). Optional: `:description`, `:is_enabled`.
+  The `input` map must include `:url`, `:description`, `:is_enabled` and
+  `:event_subscriptions` (list of `%{event_type: "..."}` maps). Optional: `:version`.
+
+  ## Example
+
+      ExPlain.Webhooks.create(client, %{
+        url: "https://example.com/webhooks/plain",
+        description: "New threads",
+        is_enabled: true,
+        event_subscriptions: [%{event_type: "thread.thread_created"}]
+      })
   """
   @spec create(Client.t(), map()) :: {:ok, WebhookTarget.t()} | {:error, Error.t()}
   def create(client, input) do
@@ -61,7 +70,20 @@ defmodule ExPlain.Webhooks do
     )
   end
 
-  @doc "Updates a webhook target."
+  @doc """
+  Updates a webhook target.
+
+  The `input` map must include `:webhook_target_id`. Wrap `:url`, `:description`,
+  `:is_enabled` and `:version` in a `:value` map. Pass `:event_subscriptions` as a
+  plain list.
+
+  ## Example
+
+      ExPlain.Webhooks.update(client, %{
+        webhook_target_id: "whTarget_01HX...",
+        is_enabled: %{value: false}
+      })
+  """
   @spec update(Client.t(), map()) :: {:ok, WebhookTarget.t()} | {:error, Error.t()}
   def update(client, input) do
     run_mutation(

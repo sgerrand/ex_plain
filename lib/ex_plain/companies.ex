@@ -29,9 +29,13 @@ defmodule ExPlain.Companies do
   end
 
   @doc """
-  Searches companies by name or domain.
+  Searches companies.
 
-  The `search_query` map must include `:name` or `:domain_name`.
+  The `search_query` map must include `:term`, the text to search for.
+
+  ## Example
+
+      ExPlain.Companies.search(client, %{term: "acme"})
   """
   @spec search(Client.t(), map(), keyword()) ::
           {:ok, %{nodes: [Company.t()], page_info: PageInfo.t()}} | {:error, Error.t()}
@@ -52,8 +56,16 @@ defmodule ExPlain.Companies do
   @doc """
   Creates or updates a company.
 
-  The `input` map should include `:domain_name` as the identifier,
-  and optionally `:name`.
+  The `input` map must include `:identifier`, `:name` and `:domain_name`.
+  `:identifier` is one of `%{company_id: id}` or `%{company_domain_name: domain}`.
+
+  ## Example
+
+      ExPlain.Companies.upsert(client, %{
+        identifier: %{company_domain_name: "example.com"},
+        name: "Example",
+        domain_name: "example.com"
+      })
   """
   @spec upsert(Client.t(), map()) :: {:ok, Company.t()} | {:error, Error.t()}
   def upsert(client, input) do
@@ -70,6 +82,13 @@ defmodule ExPlain.Companies do
   Updates the tier associated with a company.
 
   The `input` map must include `:company_identifier` and `:tier_identifier`.
+
+  ## Example
+
+      ExPlain.Companies.update_tier(client, %{
+        company_identifier: %{company_domain_name: "example.com"},
+        tier_identifier: %{external_id: "enterprise"}
+      })
   """
   @spec update_tier(Client.t(), map()) :: {:ok, map()} | {:error, Error.t()}
   def update_tier(client, input) do

@@ -74,6 +74,8 @@ Mutation errors from Plain (`data.mutationName.error`) are checked in each domai
 
 `Req.Test` is used for network stubbing. Pass `plug: {Req.Test, MyStubName}` when constructing the client. See `test/ex_plain/customers_test.exs` for the pattern.
 
-### TypeScript SDK reference
+### Schema and TypeScript SDK reference
 
-A local clone of the official TypeScript SDK is at `tmp/team-plain/typescript-sdk/`. The `src/graphql/` directory contains authoritative fragment files (`.gql`) and a generated `types.ts`. Consult these when adding new operations or updating field selections to match the official API surface.
+Plain publishes its [GraphQL schema](https://core-api.uk.plain.com/graphql/v1/schema.graphql). Check it when adding operations, changing field selections or documenting inputs.
+
+The official TypeScript SDK is generated from the same schema and lives at [team-plain/sdk](https://github.com/team-plain/sdk). `packages/graphql` holds the API client and `packages/webhooks` holds webhook parsing and signature checks.
