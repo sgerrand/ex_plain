@@ -208,5 +208,6 @@ if missing != [] do
   System.halt(1)
 end
 
+File.mkdir_p!(Path.dirname(output))
 File.write!(output, Jason.encode!(requests))
 IO.puts("Captured #{length(requests)} requests")
