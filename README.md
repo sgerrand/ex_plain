@@ -43,14 +43,15 @@ client = ExPlain.new(api_key: System.fetch_env!("PLAIN_API_KEY"))
 | Module | Operations |
 | ------ | ---------- |
 | `ExPlain.Customers` | upsert, get, list, delete, manage groups |
-| `ExPlain.Threads` | create, assign, label, reply, change status |
-| `ExPlain.Companies` | upsert, get, list |
-| `ExPlain.Tenants` | upsert, get, list, manage customers |
-| `ExPlain.Tiers` | upsert, get, list |
-| `ExPlain.Labels` | list label types, add/remove labels on threads |
+| `ExPlain.Threads` | create, get, list, assign, label, reply, change status |
+| `ExPlain.Companies` | upsert, search, list, set tier |
+| `ExPlain.Tenants` | upsert, get, search, list, manage customers, set tier |
+| `ExPlain.Tiers` | get, list, add/remove members |
+| `ExPlain.Labels` | create, get, list and archive label types |
+| `ExPlain.CustomerGroups` | get, list |
 | `ExPlain.Events` | create customer and thread timeline events |
-| `ExPlain.Users` | list users, get current user |
-| `ExPlain.Webhooks` | list, create, update, delete webhook targets |
+| `ExPlain.Users` | get by ID or email |
+| `ExPlain.Webhooks` | get, list, create, update, delete webhook targets |
 
 ## Pagination
 
