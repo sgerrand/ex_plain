@@ -31,14 +31,14 @@ defmodule ExPlain.Components do
 
   ## Options
 
-    * `:size` - `:xs`, `:s`, `:m` (default), or `:l`
+    * `:size` - `:s`, `:m` (default), or `:l`
     * `:color` - `:normal` (default), `:muted`, `:success`, `:warning`, or `:error`
   """
   @spec plain_text(String.t(), keyword()) :: component()
   def plain_text(text, opts \\ []) do
     input =
       %{plainText: text}
-      |> maybe_put(:plainTextSize, opts[:size])
+      |> maybe_put(:plainTextSize, opts[:size] && String.upcase(to_string(opts[:size])))
       |> maybe_put(:plainTextColor, opts[:color] && encode_color(opts[:color]))
 
     %{componentPlainText: input}
@@ -54,8 +54,8 @@ defmodule ExPlain.Components do
   @spec badge(String.t(), keyword()) :: component()
   def badge(label, opts \\ []) do
     input =
-      %{label: label}
-      |> maybe_put(:color, opts[:color] && encode_badge_color(opts[:color]))
+      %{badgeLabel: label}
+      |> maybe_put(:badgeColor, opts[:color] && encode_badge_color(opts[:color]))
 
     %{componentBadge: input}
   end

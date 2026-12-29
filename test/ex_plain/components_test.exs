@@ -15,7 +15,7 @@ defmodule ExPlain.ComponentsTest do
     end
 
     test "includes size when provided" do
-      assert %{componentPlainText: %{plainText: "Hi", plainTextSize: :s}} =
+      assert %{componentPlainText: %{plainText: "Hi", plainTextSize: "S"}} =
                Components.plain_text("Hi", size: :s)
     end
 
@@ -40,23 +40,23 @@ defmodule ExPlain.ComponentsTest do
 
   describe "badge/2" do
     test "returns a badge without color" do
-      assert %{componentBadge: %{label: "New"}} = Components.badge("New")
+      assert %{componentBadge: %{badgeLabel: "New"}} = Components.badge("New")
     end
 
     test "includes color when provided" do
-      assert %{componentBadge: %{label: "Hot", color: "RED"}} =
+      assert %{componentBadge: %{badgeLabel: "Hot", badgeColor: "RED"}} =
                Components.badge("Hot", color: :red)
     end
 
     test "encodes all badge colors" do
       for color <- [:green, :yellow, :red, :blue, :grey] do
-        assert %{componentBadge: %{color: c}} = Components.badge("x", color: color)
+        assert %{componentBadge: %{badgeColor: c}} = Components.badge("x", color: color)
         assert c == String.upcase(to_string(color))
       end
     end
 
     test "encodes unknown badge color via upcase" do
-      assert %{componentBadge: %{color: "CUSTOM"}} = Components.badge("x", color: :custom)
+      assert %{componentBadge: %{badgeColor: "CUSTOM"}} = Components.badge("x", color: :custom)
     end
   end
 
