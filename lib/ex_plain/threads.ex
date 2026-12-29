@@ -313,8 +313,8 @@ defmodule ExPlain.Threads do
   @doc """
   Creates a note on a thread (internal, not visible to the customer).
 
-  The `input` map must include `:customer_id`, `:thread_id`, and `:text` or
-  `:markdown`.
+  The `input` map must include `:customer_id`, `:thread_id`, and at least one of
+  `:text`, `:markdown` or `:attachment_ids`.
 
   ## Example
 
