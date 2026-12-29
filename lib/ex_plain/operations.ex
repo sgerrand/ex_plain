@@ -212,9 +212,9 @@ defmodule ExPlain.Operations do
   @webhook_target_fields """
   id url isEnabled description
   createdAt { #{@dt} }
-  createdBy { #{@actor} }
+  createdBy { #{@internal_actor} }
   updatedAt { #{@dt} }
-  updatedBy { #{@actor} }
+  updatedBy { #{@internal_actor} }
   eventSubscriptions { __typename eventType }
   """
 
@@ -231,8 +231,7 @@ defmodule ExPlain.Operations do
 
   @company_tier_membership_fields """
   __typename id
-  company { #{@company_fields} }
-  tier { #{@tier_fields} }
+  companyId tierId
   createdAt { #{@dt} }
   createdBy { #{@internal_actor} }
   updatedAt { #{@dt} }
@@ -241,8 +240,7 @@ defmodule ExPlain.Operations do
 
   @tenant_tier_membership_fields """
   __typename id
-  tenant { #{@tenant_fields} }
-  tier { #{@tier_fields} }
+  tenantId tierId
   createdAt { #{@dt} }
   createdBy { #{@internal_actor} }
   updatedAt { #{@dt} }
@@ -370,7 +368,7 @@ defmodule ExPlain.Operations do
     mutation addCustomerToCustomerGroups($input: AddCustomerToCustomerGroupsInput!) {
       addCustomerToCustomerGroups(input: $input) {
         customerGroupMemberships {
-          id
+          customerId
           customerGroup { #{@customer_group_fields} }
           createdAt { #{@dt} }
           updatedAt { #{@dt} }
@@ -922,7 +920,7 @@ defmodule ExPlain.Operations do
   def user_by_id do
     """
     query userById($userId: ID!) {
-      userById(userId: $userId) { #{@user_fields} }
+      user(userId: $userId) { #{@user_fields} }
     }
     """
   end
