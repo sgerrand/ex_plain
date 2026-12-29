@@ -368,7 +368,7 @@ defmodule ExPlain.Operations do
     mutation addCustomerToCustomerGroups($input: AddCustomerToCustomerGroupsInput!) {
       addCustomerToCustomerGroups(input: $input) {
         customerGroupMemberships {
-          id
+          customerId
           customerGroup { #{@customer_group_fields} }
           createdAt { #{@dt} }
           updatedAt { #{@dt} }
