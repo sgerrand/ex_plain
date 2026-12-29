@@ -35,6 +35,13 @@ defmodule ExPlain.Tiers do
   Adds members (tenants or companies) to a tier.
 
   The `input` map must include `:tier_identifier` and `:member_identifiers`.
+
+  ## Example
+
+      ExPlain.Tiers.add_members(client, %{
+        tier_identifier: %{external_id: "enterprise"},
+        member_identifiers: [%{tenant_id: "te_01HX..."}, %{company_id: "co_01HX..."}]
+      })
   """
   @spec add_members(Client.t(), map()) :: {:ok, list()} | {:error, Error.t()}
   def add_members(client, input) do
@@ -48,9 +55,15 @@ defmodule ExPlain.Tiers do
   end
 
   @doc """
-  Removes members from a tier.
+  Removes members from the tier they belong to.
 
-  The `input` map must include `:tier_identifier` and `:member_identifiers`.
+  The `input` map must include `:member_identifiers`.
+
+  ## Example
+
+      ExPlain.Tiers.remove_members(client, %{
+        member_identifiers: [%{tenant_id: "te_01HX..."}]
+      })
   """
   @spec remove_members(Client.t(), map()) :: {:ok, :removed} | {:error, Error.t()}
   def remove_members(client, input) do

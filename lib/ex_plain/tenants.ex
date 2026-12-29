@@ -41,9 +41,13 @@ defmodule ExPlain.Tenants do
   end
 
   @doc """
-  Searches tenants by name or external ID.
+  Searches tenants.
 
-  The `search_query` map must include `:name` or `:external_id`.
+  The `search_query` map must include `:term`, the text to search for.
+
+  ## Example
+
+      ExPlain.Tenants.search(client, %{term: "acme"})
   """
   @spec search(Client.t(), map(), keyword()) ::
           {:ok, %{nodes: [Tenant.t()], page_info: PageInfo.t()}} | {:error, Error.t()}
@@ -58,7 +62,16 @@ defmodule ExPlain.Tenants do
   @doc """
   Creates or updates a tenant.
 
-  The `input` map must include `:external_id` and `:name`.
+  The `input` map must include `:identifier`, `:external_id` and `:name`.
+  `:identifier` is one of `%{tenant_id: id}` or `%{external_id: id}`.
+
+  ## Example
+
+      ExPlain.Tenants.upsert(client, %{
+        identifier: %{external_id: "acme"},
+        external_id: "acme",
+        name: "Acme"
+      })
   """
   @spec upsert(Client.t(), map()) :: {:ok, Tenant.t()} | {:error, Error.t()}
   def upsert(client, input) do
