@@ -37,5 +37,10 @@ defmodule ExPlain.ActorTest do
                  "customerId" => "c_del"
                })
     end
+
+    test "decodes actors it does not know about" do
+      assert %Actor{type: :unknown} = Actor.from_map(%{"__typename" => "SomeFutureActor"})
+      assert %Actor{type: :unknown} = Actor.from_map(%{})
+    end
   end
 end

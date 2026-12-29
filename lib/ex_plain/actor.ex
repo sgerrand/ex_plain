@@ -9,11 +9,12 @@ defmodule ExPlain.Actor do
     * `:machine_user` — an API key / machine user. `:machine_user_id` is set.
     * `:system` — the Plain system itself.
     * `:deleted_customer` — a customer that has since been deleted. `:customer_id` is set.
+    * `:unknown` — a kind of actor this library does not know about yet.
   """
 
   defstruct [:type, :user_id, :customer_id, :machine_user_id]
 
-  @type actor_type :: :user | :customer | :machine_user | :system | :deleted_customer
+  @type actor_type :: :user | :customer | :machine_user | :system | :deleted_customer | :unknown
 
   @type t :: %__MODULE__{
           type: actor_type(),
@@ -39,4 +40,6 @@ defmodule ExPlain.Actor do
 
   def from_map(%{"__typename" => "DeletedCustomerActor"} = m),
     do: %__MODULE__{type: :deleted_customer, customer_id: m["customerId"]}
+
+  def from_map(%{}), do: %__MODULE__{type: :unknown}
 end
