@@ -3,6 +3,9 @@ defmodule ExPlain.Operations do
 
   # ---------------------------------------------------------------------------
   # Shared field selections (inlined into queries — no GraphQL fragment syntax)
+  #
+  # Select __typename on the union itself, not inside each `... on` block.
+  # Otherwise Plain returns an empty map for any member not listed here.
   # ---------------------------------------------------------------------------
 
   @dt "iso8601\nunixTimestamp"
@@ -27,24 +30,24 @@ defmodule ExPlain.Operations do
 
   # Actor (full: CustomerActor | DeletedCustomerActor | MachineUserActor | SystemActor | UserActor)
   @actor """
-  ... on UserActor { __typename userId }
-  ... on CustomerActor { __typename customerId }
-  ... on SystemActor { __typename }
-  ... on MachineUserActor { __typename machineUserId }
-  ... on DeletedCustomerActor { __typename customerId }
+  __typename
+  ... on UserActor { userId }
+  ... on CustomerActor { customerId }
+  ... on MachineUserActor { machineUserId }
+  ... on DeletedCustomerActor { customerId }
   """
 
   # InternalActor (no customer variants)
   @internal_actor """
-  ... on UserActor { __typename userId }
-  ... on SystemActor { __typename }
-  ... on MachineUserActor { __typename machineUserId }
+  __typename
+  ... on UserActor { userId }
+  ... on MachineUserActor { machineUserId }
   """
 
   # ThreadAssignee (User | MachineUser | System) — different types from Actor
   @thread_assignee """
+  __typename
   ... on User {
-    __typename
     id
     fullName
     publicName
@@ -52,57 +55,49 @@ defmodule ExPlain.Operations do
     updatedAt { #{@dt} }
   }
   ... on MachineUser {
-    __typename
     id
     fullName
     publicName
   }
-  ... on System { __typename }
   """
 
   @thread_status_detail """
+  __typename
   ... on ThreadStatusDetailCreated {
-    __typename
     createdAt { #{@dt} }
   }
   ... on ThreadStatusDetailNewReply {
-    __typename
     statusChangedAt { #{@dt} }
   }
   ... on ThreadStatusDetailInProgress {
-    __typename
     statusChangedAt { #{@dt} }
   }
   ... on ThreadStatusDetailThreadDiscussionResolved {
-    __typename
     threadDiscussionId
     statusChangedAt { #{@dt} }
   }
   ... on ThreadStatusDetailThreadLinkUpdated {
-    __typename
     linearIssueId
     statusChangedAt { #{@dt} }
   }
   ... on ThreadStatusDetailWaitingForCustomer {
-    __typename
     statusChangedAt { #{@dt} }
   }
   ... on ThreadStatusDetailWaitingForDuration {
-    __typename
     statusChangedAt { #{@dt} }
     waitingUntil { #{@dt} }
   }
+  ... on ThreadStatusDetailWaitingIndefinitely {
+    statusChangedAt { #{@dt} }
+  }
   ... on ThreadStatusDetailDoneManuallySet {
-    __typename
     statusChangedAt { #{@dt} }
   }
   ... on ThreadStatusDetailDoneAutomaticallySet {
-    __typename
     afterSeconds
     statusChangedAt { #{@dt} }
   }
   ... on ThreadStatusDetailIgnored {
-    __typename
     statusChangedAt { #{@dt} }
   }
   """
@@ -157,16 +152,16 @@ defmodule ExPlain.Operations do
   company { #{@company_fields} }
   updatedAt { #{@dt} }
   createdAt { #{@dt} }
-  createdBy { #{@internal_actor} }
+  createdBy { #{@actor} }
   markedAsSpamAt { #{@dt} }
   """
 
   @thread_field_fields """
   id key type threadId stringValue booleanValue isAiGenerated
   createdAt { #{@dt} }
-  createdBy { #{@internal_actor} }
+  createdBy { #{@actor} }
   updatedAt { #{@dt} }
-  updatedBy { #{@internal_actor} }
+  updatedBy { #{@actor} }
   """
 
   @thread_fields """
@@ -212,9 +207,9 @@ defmodule ExPlain.Operations do
   @webhook_target_fields """
   id url isEnabled description
   createdAt { #{@dt} }
-  createdBy { #{@actor} }
+  createdBy { #{@internal_actor} }
   updatedAt { #{@dt} }
-  updatedBy { #{@actor} }
+  updatedBy { #{@internal_actor} }
   eventSubscriptions { __typename eventType }
   """
 
@@ -231,8 +226,7 @@ defmodule ExPlain.Operations do
 
   @company_tier_membership_fields """
   __typename id
-  company { #{@company_fields} }
-  tier { #{@tier_fields} }
+  companyId tierId
   createdAt { #{@dt} }
   createdBy { #{@internal_actor} }
   updatedAt { #{@dt} }
@@ -241,8 +235,7 @@ defmodule ExPlain.Operations do
 
   @tenant_tier_membership_fields """
   __typename id
-  tenant { #{@tenant_fields} }
-  tier { #{@tier_fields} }
+  tenantId tierId
   createdAt { #{@dt} }
   createdBy { #{@internal_actor} }
   updatedAt { #{@dt} }
@@ -370,7 +363,7 @@ defmodule ExPlain.Operations do
     mutation addCustomerToCustomerGroups($input: AddCustomerToCustomerGroupsInput!) {
       addCustomerToCustomerGroups(input: $input) {
         customerGroupMemberships {
-          id
+          customerId
           customerGroup { #{@customer_group_fields} }
           createdAt { #{@dt} }
           updatedAt { #{@dt} }
@@ -922,7 +915,7 @@ defmodule ExPlain.Operations do
   def user_by_id do
     """
     query userById($userId: ID!) {
-      userById(userId: $userId) { #{@user_fields} }
+      user(userId: $userId) { #{@user_fields} }
     }
     """
   end

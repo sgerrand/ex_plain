@@ -152,13 +152,41 @@ defmodule ExPlain.CustomersTest do
     end
   end
 
+  describe "upsert/2 — unchanged result" do
+    test "returns result :noop when nothing changed" do
+      Req.Test.stub(__MODULE__, fn conn ->
+        Req.Test.json(conn, %{
+          "data" => %{
+            "upsertCustomer" => %{
+              "result" => "NOOP",
+              "customer" => customer_fixture(),
+              "error" => nil
+            }
+          }
+        })
+      end)
+
+      client = stub_client(__MODULE__)
+
+      assert {:ok, %{result: :noop, customer: %Customer{}}} =
+               ExPlain.Customers.upsert(client, %{
+                 identifier: %{email_address: "alice@example.com"},
+                 on_create: %{
+                   email: %{email: "alice@example.com", is_verified: false},
+                   full_name: "Alice"
+                 },
+                 on_update: %{}
+               })
+    end
+  end
+
   describe "upsert/2 — unknown result" do
     test "raises on unrecognised result values" do
       Req.Test.stub(__MODULE__, fn conn ->
         Req.Test.json(conn, %{
           "data" => %{
             "upsertCustomer" => %{
-              "result" => "NOOP",
+              "result" => "SOMETHING_ELSE",
               "customer" => customer_fixture(),
               "error" => nil
             }
@@ -258,7 +286,7 @@ defmodule ExPlain.CustomersTest do
         Req.Test.json(conn, %{
           "data" => %{
             "addCustomerToCustomerGroups" => %{
-              "customerGroupMemberships" => [%{"id" => "cgm_01"}],
+              "customerGroupMemberships" => [%{"customerId" => "c_01HX"}],
               "error" => nil
             }
           }
@@ -267,7 +295,7 @@ defmodule ExPlain.CustomersTest do
 
       client = stub_client(__MODULE__)
 
-      assert {:ok, [%{"id" => "cgm_01"}]} =
+      assert {:ok, [%{"customerId" => "c_01HX"}]} =
                ExPlain.Customers.add_to_customer_groups(client, %{
                  customer_id: "c_01HX",
                  customer_group_identifiers: [%{customer_group_key: "enterprise"}]

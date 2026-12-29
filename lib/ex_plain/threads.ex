@@ -195,10 +195,14 @@ defmodule ExPlain.Threads do
 
   @doc """
   Snoozes a thread for a given number of seconds.
+
+  ## Example
+
+      ExPlain.Threads.snooze(client, "th_01HX...", 3600)
   """
   @spec snooze(Client.t(), String.t(), integer()) :: {:ok, Thread.t()} | {:error, Error.t()}
-  def snooze(client, thread_id, snooze_until_seconds) do
-    variables = %{input: %{threadId: thread_id, snoozeUntilSeconds: snooze_until_seconds}}
+  def snooze(client, thread_id, duration_seconds) do
+    variables = %{input: %{threadId: thread_id, durationSeconds: duration_seconds}}
 
     run_mutation(
       client,
@@ -384,10 +388,17 @@ defmodule ExPlain.Threads do
     )
   end
 
-  @doc "Deletes a custom thread field."
-  @spec delete_field(Client.t(), String.t()) :: {:ok, :deleted} | {:error, Error.t()}
-  def delete_field(client, thread_field_id) do
-    variables = %{input: %{threadFieldId: thread_field_id}}
+  @doc """
+  Deletes a custom thread field, identified by its thread and key.
+
+  ## Example
+
+      ExPlain.Threads.delete_field(client, "th_01HX...", "order_id")
+  """
+  @spec delete_field(Client.t(), String.t(), String.t()) ::
+          {:ok, :deleted} | {:error, Error.t()}
+  def delete_field(client, thread_id, key) do
+    variables = %{input: %{identifier: %{threadId: thread_id, key: key}}}
 
     run_mutation(client, Operations.delete_thread_field(), variables, "deleteThreadField", fn _ ->
       :deleted

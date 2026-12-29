@@ -7,6 +7,10 @@ defmodule ExPlain.ThreadsTest do
     ExPlain.new(api_key: "test_key", plug: {Req.Test, stub_name})
   end
 
+  defp request_input(conn) do
+    conn |> Req.Test.raw_body() |> Jason.decode!() |> get_in(["variables", "input"])
+  end
+
   describe "list/2" do
     test "returns paginated threads" do
       Req.Test.stub(__MODULE__, fn conn ->
@@ -173,8 +177,10 @@ defmodule ExPlain.ThreadsTest do
   end
 
   describe "snooze/3" do
-    test "returns snoozed thread" do
+    test "sends the duration and returns the snoozed thread" do
       Req.Test.stub(__MODULE__, fn conn ->
+        assert %{"threadId" => "th_01", "durationSeconds" => 3600} == request_input(conn)
+
         Req.Test.json(conn, %{
           "data" => %{
             "snoozeThread" => %{"thread" => thread_fixture("SNOOZED"), "error" => nil}
@@ -351,14 +357,17 @@ defmodule ExPlain.ThreadsTest do
     end
   end
 
-  describe "delete_field/2" do
-    test "returns :deleted on success" do
+  describe "delete_field/3" do
+    test "identifies the field by thread and key" do
       Req.Test.stub(__MODULE__, fn conn ->
+        assert %{"identifier" => %{"threadId" => "th_01", "key" => "order_id"}} ==
+                 request_input(conn)
+
         Req.Test.json(conn, %{"data" => %{"deleteThreadField" => %{"error" => nil}}})
       end)
 
       assert {:ok, :deleted} =
-               ExPlain.Threads.delete_field(stub_client(__MODULE__), "tf_01")
+               ExPlain.Threads.delete_field(stub_client(__MODULE__), "th_01", "order_id")
     end
   end
 
@@ -404,6 +413,13 @@ defmodule ExPlain.ThreadsTest do
              }
            }},
           {"ThreadStatusDetailWaitingForCustomer",
+           %{
+             "statusChangedAt" => %{
+               "iso8601" => "2024-01-01T00:00:00Z",
+               "unixTimestamp" => "1704067200"
+             }
+           }},
+          {"ThreadStatusDetailWaitingIndefinitely",
            %{
              "statusChangedAt" => %{
                "iso8601" => "2024-01-01T00:00:00Z",
@@ -527,6 +543,13 @@ defmodule ExPlain.ThreadsTest do
     test "decodes System assignee" do
       fixture = thread_fixture() |> Map.put("assignedTo", %{"__typename" => "System"})
       assert %Thread{assigned_to: %{type: :system}} = Thread.from_map(fixture)
+    end
+
+    test "decodes assignees it does not know about" do
+      fixture = thread_fixture() |> Map.put("assignedTo", %{"__typename" => "SomeFutureType"})
+
+      assert %Thread{assigned_to: %{type: :unknown, typename: "SomeFutureType"}} =
+               Thread.from_map(fixture)
     end
   end
 
