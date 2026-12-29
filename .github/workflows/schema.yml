@@ -1,0 +1,42 @@
+name: Schema
+
+# Checks the library against the schema that Plain publishes. Plain can change
+# it at any time, so this runs every week and is not part of the Required job.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  schema:
+    name: Validate against Plain's schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      MIX_ENV: test
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Set up Elixir
+      uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+      with:
+        version-file: '.tool-versions'
+        version-type: 'strict'
+    - name: Install dependencies
+      run: |
+        mix deps.get
+        npm ci --ignore-scripts --prefix scripts/schema
+    - name: Capture requests
+      run: mix run scripts/schema/capture.exs "$RUNNER_TEMP/requests.json"
+    - name: Validate requests
+      run: node scripts/schema/validate.mjs "$RUNNER_TEMP/requests.json"
