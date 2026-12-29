@@ -99,6 +99,8 @@ defmodule ExPlain.Customers do
 
   Snake_case keys are automatically converted to camelCase before sending.
 
+  The `:result` is `:created`, `:updated`, or `:noop` when nothing changed.
+
   ## Example
 
       ExPlain.Customers.upsert(client, %{
@@ -108,7 +110,8 @@ defmodule ExPlain.Customers do
       })
   """
   @spec upsert(Client.t(), map()) ::
-          {:ok, %{result: :created | :updated, customer: Customer.t()}} | {:error, Error.t()}
+          {:ok, %{result: :created | :updated | :noop, customer: Customer.t()}}
+          | {:error, Error.t()}
   def upsert(client, input) do
     run_mutation(
       client,
@@ -203,6 +206,7 @@ defmodule ExPlain.Customers do
 
   defp decode_upsert_result("CREATED"), do: :created
   defp decode_upsert_result("UPDATED"), do: :updated
+  defp decode_upsert_result("NOOP"), do: :noop
 
   defp decode_upsert_result(other),
     do: raise(ArgumentError, "unexpected upsert result: #{inspect(other)}")
