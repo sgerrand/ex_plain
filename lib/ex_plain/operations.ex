@@ -212,9 +212,9 @@ defmodule ExPlain.Operations do
   @webhook_target_fields """
   id url isEnabled description
   createdAt { #{@dt} }
-  createdBy { #{@actor} }
+  createdBy { #{@internal_actor} }
   updatedAt { #{@dt} }
-  updatedBy { #{@actor} }
+  updatedBy { #{@internal_actor} }
   eventSubscriptions { __typename eventType }
   """
 
