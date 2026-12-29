@@ -12,7 +12,7 @@ defmodule ExPlain.Users do
   """
   @spec get_by_id(Client.t(), String.t()) :: {:ok, User.t() | nil} | {:error, Error.t()}
   def get_by_id(client, user_id) do
-    fetch_one(client, Operations.user_by_id(), %{userId: user_id}, "userById", &User.from_map/1)
+    fetch_one(client, Operations.user_by_id(), %{userId: user_id}, "user", &User.from_map/1)
   end
 
   @doc """

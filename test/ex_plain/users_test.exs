@@ -10,7 +10,7 @@ defmodule ExPlain.UsersTest do
   describe "get_by_id/2" do
     test "returns user when found" do
       Req.Test.stub(__MODULE__, fn conn ->
-        Req.Test.json(conn, %{"data" => %{"userById" => user_fixture()}})
+        Req.Test.json(conn, %{"data" => %{"user" => user_fixture()}})
       end)
 
       assert {:ok, %User{id: "usr_01"}} =
@@ -19,7 +19,7 @@ defmodule ExPlain.UsersTest do
 
     test "returns nil when not found" do
       Req.Test.stub(__MODULE__, fn conn ->
-        Req.Test.json(conn, %{"data" => %{"userById" => nil}})
+        Req.Test.json(conn, %{"data" => %{"user" => nil}})
       end)
 
       assert {:ok, nil} = ExPlain.Users.get_by_id(stub_client(__MODULE__), "usr_unknown")

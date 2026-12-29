@@ -286,7 +286,7 @@ defmodule ExPlain.CustomersTest do
         Req.Test.json(conn, %{
           "data" => %{
             "addCustomerToCustomerGroups" => %{
-              "customerGroupMemberships" => [%{"id" => "cgm_01"}],
+              "customerGroupMemberships" => [%{"customerId" => "c_01HX"}],
               "error" => nil
             }
           }
@@ -295,7 +295,7 @@ defmodule ExPlain.CustomersTest do
 
       client = stub_client(__MODULE__)
 
-      assert {:ok, [%{"id" => "cgm_01"}]} =
+      assert {:ok, [%{"customerId" => "c_01HX"}]} =
                ExPlain.Customers.add_to_customer_groups(client, %{
                  customer_id: "c_01HX",
                  customer_group_identifiers: [%{customer_group_key: "enterprise"}]
