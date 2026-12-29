@@ -231,8 +231,7 @@ defmodule ExPlain.Operations do
 
   @company_tier_membership_fields """
   __typename id
-  company { #{@company_fields} }
-  tier { #{@tier_fields} }
+  companyId tierId
   createdAt { #{@dt} }
   createdBy { #{@internal_actor} }
   updatedAt { #{@dt} }
@@ -241,8 +240,7 @@ defmodule ExPlain.Operations do
 
   @tenant_tier_membership_fields """
   __typename id
-  tenant { #{@tenant_fields} }
-  tier { #{@tier_fields} }
+  tenantId tierId
   createdAt { #{@dt} }
   createdBy { #{@internal_actor} }
   updatedAt { #{@dt} }
