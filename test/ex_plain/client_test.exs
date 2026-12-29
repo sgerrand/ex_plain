@@ -55,6 +55,46 @@ defmodule ExPlain.ClientTest do
                ExPlain.Client.execute(stub_client(__MODULE__), "query { me }")
     end
 
+    test "returns bad_request when a 400 body is not JSON" do
+      Req.Test.stub(__MODULE__, fn conn ->
+        Plug.Conn.send_resp(conn, 400, "Bad Request")
+      end)
+
+      assert {:error, %ExPlain.Error{type: :bad_request}} =
+               ExPlain.Client.execute(stub_client(__MODULE__), "query { me }")
+    end
+
+    test "returns internal_server_error on gateway errors" do
+      for status <- [502, 503, 504] do
+        Req.Test.stub(__MODULE__, fn conn ->
+          Plug.Conn.send_resp(conn, status, "<html></html>")
+        end)
+
+        assert {:error, %ExPlain.Error{type: :internal_server_error}} =
+                 ExPlain.Client.execute(stub_client(__MODULE__), "query { me }")
+      end
+    end
+
+    test "returns unknown error with the message from Plain on 429" do
+      Req.Test.stub(__MODULE__, fn conn ->
+        conn
+        |> Plug.Conn.put_status(429)
+        |> Req.Test.json(%{"errors" => [%{"message" => "Rate limit exceeded"}]})
+      end)
+
+      assert {:error, %ExPlain.Error{type: :unknown, message: "HTTP 429: Rate limit exceeded"}} =
+               ExPlain.Client.execute(stub_client(__MODULE__), "query { me }")
+    end
+
+    test "returns unknown error when a 200 body is not a GraphQL response" do
+      Req.Test.stub(__MODULE__, fn conn ->
+        Plug.Conn.send_resp(conn, 200, "<html></html>")
+      end)
+
+      assert {:error, %ExPlain.Error{type: :unknown}} =
+               ExPlain.Client.execute(stub_client(__MODULE__), "query { me }")
+    end
+
     test "returns graphql_error when response contains errors array" do
       Req.Test.stub(__MODULE__, fn conn ->
         Req.Test.json(conn, %{

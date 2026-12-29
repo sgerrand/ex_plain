@@ -105,6 +105,9 @@ defmodule ExPlain.Threads.Thread do
   defp decode_status_detail(%{"__typename" => "ThreadStatusDetailWaitingForCustomer"} = d),
     do: %{type: :waiting_for_customer, status_changed_at: DateTime.from_map(d["statusChangedAt"])}
 
+  defp decode_status_detail(%{"__typename" => "ThreadStatusDetailWaitingIndefinitely"} = d),
+    do: %{type: :waiting_indefinitely, status_changed_at: DateTime.from_map(d["statusChangedAt"])}
+
   defp decode_status_detail(%{"__typename" => "ThreadStatusDetailDoneManuallySet"} = d),
     do: %{type: :done_manually_set, status_changed_at: DateTime.from_map(d["statusChangedAt"])}
 
@@ -143,8 +146,7 @@ defmodule ExPlain.Threads.Thread do
     }
   end
 
-  defp decode_status_detail(%{"__typename" => typename}),
-    do: %{type: :unknown, typename: typename}
+  defp decode_status_detail(%{} = d), do: %{type: :unknown, typename: d["__typename"]}
 
   defp decode_assignee(nil), do: nil
 
@@ -164,6 +166,8 @@ defmodule ExPlain.Threads.Thread do
   end
 
   defp decode_assignee(%{"__typename" => "System"}), do: %{type: :system}
+
+  defp decode_assignee(%{} = a), do: %{type: :unknown, typename: a["__typename"]}
 
   defp decode_thread_field(nil), do: nil
 

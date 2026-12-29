@@ -419,6 +419,13 @@ defmodule ExPlain.ThreadsTest do
                "unixTimestamp" => "1704067200"
              }
            }},
+          {"ThreadStatusDetailWaitingIndefinitely",
+           %{
+             "statusChangedAt" => %{
+               "iso8601" => "2024-01-01T00:00:00Z",
+               "unixTimestamp" => "1704067200"
+             }
+           }},
           {"ThreadStatusDetailDoneManuallySet",
            %{
              "statusChangedAt" => %{
@@ -536,6 +543,13 @@ defmodule ExPlain.ThreadsTest do
     test "decodes System assignee" do
       fixture = thread_fixture() |> Map.put("assignedTo", %{"__typename" => "System"})
       assert %Thread{assigned_to: %{type: :system}} = Thread.from_map(fixture)
+    end
+
+    test "decodes assignees it does not know about" do
+      fixture = thread_fixture() |> Map.put("assignedTo", %{"__typename" => "SomeFutureType"})
+
+      assert %Thread{assigned_to: %{type: :unknown, typename: "SomeFutureType"}} =
+               Thread.from_map(fixture)
     end
   end
 
