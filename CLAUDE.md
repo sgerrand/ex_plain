@@ -20,6 +20,16 @@ mix format --check-formatted   # Format check (used in CI)
 mix docs               # Generate ExDoc
 ```
 
+Check every operation and its inputs against Plain's published schema (needs Node.js):
+
+```bash
+npm ci --ignore-scripts --prefix scripts/schema
+MIX_ENV=test mix run scripts/schema/capture.exs tmp/requests.json
+node scripts/schema/validate.mjs tmp/requests.json
+```
+
+When you add an operation, add a call to `scripts/schema/capture.exs`. The check fails without one.
+
 Elixir 1.20.1-otp-29 / Erlang 29.0.2 (via `.tool-versions`).
 
 ## Architecture
