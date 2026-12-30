@@ -29,6 +29,19 @@ defmodule ExPlain do
   as `{:error, %ExPlain.Error{type: :mutation_error, ...}}` with field-level detail
   when available.
 
+  ## Rate limits
+
+  Plain limits how much each workspace can ask for per minute. Over the limit,
+  functions return `{:error, %ExPlain.Error{type: :rate_limited}}`, with the number
+  of seconds to wait in `:retry_after`.
+
+  To wait and try again automatically, set `:rate_limit_retries`:
+
+      client = ExPlain.new(api_key: "...", rate_limit_retries: 3)
+
+  The calling process sleeps while it waits. If Plain does not say how long to
+  wait, the error is returned straight away: split the request into smaller ones.
+
   ## Testing
 
   Pass a `plug:` option when creating a client to use `Req.Test` for HTTP stubbing
@@ -56,6 +69,9 @@ defmodule ExPlain do
 
     * `:api_key` - required. Your Plain API key (e.g. `"plainApiKey_..."`).
     * `:base_url` - optional. API endpoint. Defaults to `#{@default_base_url}`.
+    * `:rate_limit_retries` - optional. How many times to retry a request that Plain
+      rate limits. Defaults to `0`. Cannot be used together with Req's `:retry`,
+      `:retry_delay` or `:max_retries` options.
 
   Any additional options are forwarded to `Req.new/1` (e.g. `plug:` for testing).
   The default `receive_timeout` is 30 000 ms and can be overridden here.

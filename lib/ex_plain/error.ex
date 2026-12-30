@@ -8,19 +8,23 @@ defmodule ExPlain.Error do
       Check `:code`, `:message`, and `:fields` for details.
     * `:forbidden` — authentication or authorization failed.
     * `:bad_request` — the request was malformed.
+    * `:rate_limited` — your workspace went over its API rate limit. `:retry_after`
+      is the number of seconds to wait before trying again. When it is `nil`, Plain
+      did not give a time: split the request into smaller ones instead.
     * `:internal_server_error` — the Plain API returned a 5xx status.
     * `:graphql_error` — the response contained a GraphQL error outside a mutation.
     * `:unknown` — a client-side error occurred, or Plain sent a response this
-      library does not expect, such as HTTP 429 when rate limited.
+      library does not expect.
   """
 
   @enforce_keys [:type, :message]
-  defstruct [:type, :message, :code, :fields]
+  defstruct [:type, :message, :code, :fields, :retry_after]
 
   @type error_type ::
           :mutation_error
           | :forbidden
           | :bad_request
+          | :rate_limited
           | :internal_server_error
           | :graphql_error
           | :unknown
@@ -35,7 +39,8 @@ defmodule ExPlain.Error do
           type: error_type(),
           message: String.t(),
           code: String.t() | nil,
-          fields: [field_error()] | nil
+          fields: [field_error()] | nil,
+          retry_after: non_neg_integer() | nil
         }
 
   @doc false
