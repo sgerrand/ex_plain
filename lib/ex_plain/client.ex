@@ -18,7 +18,7 @@ defmodule ExPlain.Client do
 
   @spec new(String.t(), String.t(), keyword()) :: t()
   def new(api_key, base_url, extra_opts \\ []) do
-    {rate_limit_retries, req_opts} = Keyword.pop(extra_opts, :rate_limit_retries, 0)
+    {retry_opts, req_opts} = pop_retry_opts(extra_opts)
 
     req =
       [
@@ -30,25 +30,37 @@ defmodule ExPlain.Client do
         }
       ]
       |> Keyword.merge(req_opts)
-      |> Keyword.merge(retry_opts(rate_limit_retries, req_opts))
+      |> Keyword.merge(retry_opts)
       |> Req.new()
 
     %__MODULE__{req: req}
   end
 
-  defp retry_opts(0, _req_opts), do: []
+  # Req's own retry options still work when `:rate_limit_retries` is not given.
+  defp pop_retry_opts(opts) do
+    case Keyword.pop(opts, :rate_limit_retries, :not_given) do
+      {:not_given, req_opts} ->
+        {[], req_opts}
 
-  defp retry_opts(retries, req_opts) when is_integer(retries) and retries > 0 do
-    case Keyword.take(req_opts, [:retry, :retry_delay, :max_retries]) do
-      [] ->
-        [retry: &retry_rate_limited/2, max_retries: retries]
-
-      [{option, _} | _] ->
-        raise ArgumentError, ":rate_limit_retries cannot be used together with #{inspect(option)}"
+      {retries, req_opts} ->
+        reject_req_retry_opts!(req_opts)
+        {retry_opts(retries), req_opts}
     end
   end
 
-  defp retry_opts(retries, _req_opts) do
+  defp reject_req_retry_opts!(req_opts) do
+    for option <- [:retry, :retry_delay, :max_retries], Keyword.has_key?(req_opts, option) do
+      raise ArgumentError, ":rate_limit_retries cannot be used together with #{inspect(option)}"
+    end
+  end
+
+  defp retry_opts(0), do: []
+
+  defp retry_opts(retries) when is_integer(retries) and retries > 0 do
+    [retry: &retry_rate_limited/2, max_retries: retries]
+  end
+
+  defp retry_opts(retries) do
     raise ArgumentError,
           "expected :rate_limit_retries to be a non-negative integer, got: #{inspect(retries)}"
   end

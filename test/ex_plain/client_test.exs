@@ -188,6 +188,15 @@ defmodule ExPlain.ClientTest do
       assert request_count() == 1
     end
 
+    test "does not retry when set to 0" do
+      stub_rate_limit([{"retry-after", "0"}])
+
+      assert {:error, %ExPlain.Error{type: :rate_limited}} =
+               ExPlain.Client.execute(retry_client(0), "query { me }")
+
+      assert request_count() == 1
+    end
+
     test "does not retry other errors" do
       test_pid = self()
 
@@ -202,16 +211,36 @@ defmodule ExPlain.ClientTest do
       assert request_count() == 1
     end
 
-    test "rejects invalid values and Req's own retry options" do
+    test "rejects invalid values" do
       for value <- [-1, 1.5, nil, true] do
         assert_raise ArgumentError, ~r/non-negative integer/, fn -> retry_client(value) end
       end
+    end
 
-      for option <- [retry: :transient, retry_delay: 1, max_retries: 1] do
+    test "rejects Req's own retry options, even when set to 0" do
+      for retries <- [0, 1], option <- [retry: :transient, retry_delay: 1, max_retries: 1] do
         assert_raise ArgumentError, ~r/cannot be used together/, fn ->
-          ExPlain.new([api_key: "test_key", rate_limit_retries: 1] ++ [option])
+          ExPlain.new([api_key: "test_key", rate_limit_retries: retries] ++ [option])
         end
       end
+    end
+
+    test "leaves Req's own retry options alone when not set" do
+      stub_rate_limit([])
+
+      client =
+        ExPlain.new(
+          api_key: "test_key",
+          plug: {Req.Test, __MODULE__},
+          retry: :transient,
+          retry_delay: 1,
+          max_retries: 1
+        )
+
+      assert {:error, %ExPlain.Error{type: :rate_limited}} =
+               ExPlain.Client.execute(client, "query { me }")
+
+      assert request_count() == 2
     end
   end
 
