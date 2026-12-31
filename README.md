@@ -80,6 +80,24 @@ case ExPlain.Customers.upsert(client, input) do
 end
 ```
 
+## Rate limits
+
+When your workspace goes over Plain's rate limit, functions return a
+`:rate_limited` error. `retry_after` is the number of seconds to wait, or `nil` if
+Plain did not give a time. In that case, split the request into smaller ones.
+
+```elixir
+{:error, %ExPlain.Error{type: :rate_limited, retry_after: seconds}} =
+  ExPlain.Customers.list(client)
+```
+
+Retries are off by default. To wait and try again automatically, set how many
+times to retry. The calling process sleeps while it waits.
+
+```elixir
+client = ExPlain.new(api_key: "...", rate_limit_retries: 3)
+```
+
 ## Testing
 
 Pass a `plug:` option to use `Req.Test` for HTTP stubbing without real network calls:
