@@ -13,6 +13,7 @@ defmodule ExPlain.Error do
       did not give a time: split the request into smaller ones instead.
     * `:internal_server_error` — the Plain API returned a 5xx status.
     * `:graphql_error` — the response contained a GraphQL error outside a mutation.
+    * `:invalid_webhook` — a webhook request did not pass `ExPlain.Webhooks.verify/4`.
     * `:unknown` — a client-side error occurred, or Plain sent a response this
       library does not expect.
   """
@@ -27,6 +28,7 @@ defmodule ExPlain.Error do
           | :rate_limited
           | :internal_server_error
           | :graphql_error
+          | :invalid_webhook
           | :unknown
 
   @type field_error :: %{
