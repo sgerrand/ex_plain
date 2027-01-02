@@ -38,6 +38,12 @@ client = ExPlain.new(api_key: System.fetch_env!("PLAIN_API_KEY"))
 })
 ```
 
+If your workspace is hosted in the US, pass `region: :us`. The default is `:uk`.
+
+```elixir
+client = ExPlain.new(api_key: "...", region: :us)
+```
+
 ## Domains covered
 
 | Module | Operations |

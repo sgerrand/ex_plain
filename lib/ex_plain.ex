@@ -12,6 +12,10 @@ defmodule ExPlain do
         title: "Cannot log in"
       })
 
+  If your workspace is hosted in the US, pass `region: :us`. The default is `:uk`.
+
+      client = ExPlain.new(api_key: "...", region: :us)
+
   ## Pagination
 
   List operations follow the Relay cursor pagination convention. Pass `first:` and
@@ -60,7 +64,10 @@ defmodule ExPlain do
 
   alias ExPlain.Client
 
-  @default_base_url "https://core-api.uk.plain.com/graphql/v1"
+  @base_urls %{
+    uk: "https://core-api.uk.plain.com/graphql/v1",
+    us: "https://core-api.us.plain.com/graphql/v1"
+  }
 
   @doc """
   Creates a new `%ExPlain.Client{}`.
@@ -68,7 +75,10 @@ defmodule ExPlain do
   ## Options
 
     * `:api_key` - required. Your Plain API key (e.g. `"plainApiKey_..."`).
-    * `:base_url` - optional. API endpoint. Defaults to `#{@default_base_url}`.
+    * `:region` - optional. Where your Plain workspace is hosted: `:uk` or `:us`.
+      Defaults to `:uk`.
+    * `:base_url` - optional. A custom API endpoint, used instead of the one for
+      the region. Cannot be used together with `:region`.
     * `:rate_limit_retries` - optional. How many times to retry a request that Plain
       rate limits. Defaults to `0`. Cannot be used together with Req's `:retry`,
       `:retry_delay` or `:max_retries` options.
@@ -79,8 +89,20 @@ defmodule ExPlain do
   @spec new(keyword()) :: Client.t()
   def new(opts) do
     api_key = Keyword.fetch!(opts, :api_key)
-    base_url = Keyword.get(opts, :base_url, @default_base_url)
-    req_opts = Keyword.drop(opts, [:api_key, :base_url])
-    Client.new(api_key, base_url, req_opts)
+    {url_opts, req_opts} = opts |> Keyword.delete(:api_key) |> Keyword.split([:base_url, :region])
+    Client.new(api_key, base_url(Map.new(url_opts)), req_opts)
   end
+
+  defp base_url(%{base_url: _, region: _}) do
+    raise ArgumentError, ":region cannot be used together with :base_url"
+  end
+
+  defp base_url(%{base_url: base_url}), do: base_url
+  defp base_url(%{region: region}) when is_map_key(@base_urls, region), do: @base_urls[region]
+
+  defp base_url(%{region: region}) do
+    raise ArgumentError, "expected :region to be :uk or :us, got: #{inspect(region)}"
+  end
+
+  defp base_url(%{}), do: @base_urls.uk
 end
