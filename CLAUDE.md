@@ -40,7 +40,7 @@ Elixir 1.20.1-otp-29 / Erlang 29.0.2 (via `.tool-versions`).
 
 ### Request execution
 
-`ExPlain.Client.execute/3` makes a POST to `https://core-api.uk.plain.com/graphql/v1` and returns `{:ok, data_map} | {:error, %ExPlain.Error{}}`. All HTTP and GraphQL-level errors are normalized here.
+`ExPlain.Client.execute/3` makes a POST to `https://core-api.uk.plain.com/graphql/v1` (or the US endpoint with `region: :us`) and returns `{:ok, data_map} | {:error, %ExPlain.Error{}}`. All HTTP and GraphQL-level errors are normalized here.
 
 ### GraphQL operations
 
