@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0](https://github.com/sgerrand/ex_plain/compare/v0.3.5...v0.4.0) (2027-01-02)
+
+
+### Features
+
+* add a region option for workspaces hosted in the US ([#69](https://github.com/sgerrand/ex_plain/issues/69)) ([3f15e85](https://github.com/sgerrand/ex_plain/commit/3f15e8500b93fa4dcd1ec4762a0ffc6642e5bedc))
+* report rate limits and optionally retry them ([#63](https://github.com/sgerrand/ex_plain/issues/63)) ([37f8d53](https://github.com/sgerrand/ex_plain/commit/37f8d53229e5133580920018c0b441fef45b180c))
+
+
+### Bug Fixes
+
+* **deps:** clear security advisories and audit packages in CI ([#64](https://github.com/sgerrand/ex_plain/issues/64)) ([a820e19](https://github.com/sgerrand/ex_plain/commit/a820e19aee07fb94ccbfb646cda0419a194eb123))
+* repair operations that Plain's schema rejects ([#56](https://github.com/sgerrand/ex_plain/issues/56)) ([cfb6220](https://github.com/sgerrand/ex_plain/commit/cfb622013761fc8dc16621412d285ff5ab081b57))
+* stop raising on valid responses from Plain ([#57](https://github.com/sgerrand/ex_plain/issues/57)) ([e8c9d3f](https://github.com/sgerrand/ex_plain/commit/e8c9d3f6d37e2b0ff8c6cf78ddc750cdb4111f9b))
+
 ## [0.3.5](https://github.com/sgerrand/ex_plain/compare/v0.3.4...v0.3.5) (2026-11-16)
 
 
