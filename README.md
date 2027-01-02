@@ -51,7 +51,7 @@ client = ExPlain.new(api_key: System.fetch_env!("PLAIN_API_KEY"))
 | `ExPlain.CustomerGroups` | get, list |
 | `ExPlain.Events` | create customer and thread timeline events |
 | `ExPlain.Users` | get by ID or email |
-| `ExPlain.Webhooks` | get, list, create, update, delete webhook targets |
+| `ExPlain.Webhooks` | get, list, create, update, delete webhook targets; verify webhook requests |
 
 ## Pagination
 
@@ -97,6 +97,21 @@ times to retry. The calling process sleeps while it waits.
 ```elixir
 client = ExPlain.new(api_key: "...", rate_limit_retries: 3)
 ```
+
+## Receiving webhooks
+
+Anyone can send a request to your webhook URL. Check that it came from Plain, and
+that it is recent, before you use it:
+
+```elixir
+case ExPlain.Webhooks.verify(raw_body, signature, secret) do
+  {:ok, event} -> handle_event(event["type"], event["payload"])
+  {:error, %ExPlain.Error{type: :invalid_webhook}} -> :reject
+end
+```
+
+`signature` is the value of the `Plain-Request-Signature` header. `raw_body` must be
+the body exactly as Plain sent it. See `ExPlain.Webhooks` for how to get it in Phoenix.
 
 ## Testing
 

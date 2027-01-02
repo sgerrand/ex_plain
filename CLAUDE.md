@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `ex_plain` is an Elixir client library for the [Plain GraphQL API](https://www.plain.com/docs/graphql/introduction).
 
-Dependency: `{:req, "~> 0.6 and >= 0.6.1"}` (pulls in `jason` and `finch` transitively). Test-only: `{:plug, "~> 1.0"}` (needed for `Req.Test`).
+Dependencies: `{:req, "~> 0.6 and >= 0.6.1"}` (pulls in `finch` transitively) and `{:jason, "~> 1.0"}` (decodes webhook bodies; `req` needs it too). Test-only: `{:plug, "~> 1.0"}` (needed for `Req.Test`).
 
 ## Commands
 
@@ -79,6 +79,10 @@ All domain functions accept snake_case atom-keyed maps. `camelize_keys/1` recurs
 ### Error handling
 
 Mutation errors from Plain (`data.mutationName.error`) are checked in each domain function via `check_mutation_error/1` and returned as `{:error, %ExPlain.Error{type: :mutation_error}}`.
+
+### Webhook requests
+
+`ExPlain.Webhooks.verify/4` checks requests that Plain sends to the user's app. It makes no API call, so it takes no client. Failures are returned as `{:error, %ExPlain.Error{type: :invalid_webhook}}`.
 
 ### Testing
 

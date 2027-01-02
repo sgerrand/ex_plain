@@ -26,7 +26,7 @@ defmodule ExPlain.MixProject do
 
   def application do
     [
-      extra_applications: [:logger]
+      extra_applications: [:crypto, :logger]
     ]
   end
 
@@ -43,6 +43,7 @@ defmodule ExPlain.MixProject do
   defp deps do
     [
       {:req, "~> 0.6 and >= 0.6.1"},
+      {:jason, "~> 1.0"},
       {:excoveralls, "~> 0.18", only: :test},
       {:plug, "~> 1.0", only: :test},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
